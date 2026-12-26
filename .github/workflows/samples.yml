@@ -11,41 +11,38 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install speech engine
+      - name: Install speech engine and model
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
-          pip install -q kokoro soundfile
+          pip install -q kokoro-onnx soundfile numpy
+          curl -L --fail -o kokoro.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+          curl -L --fail -o voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          ls -lh kokoro.int8.onnx voices.bin
       - name: Generate samples for main voices
         run: |
           mkdir -p docs/samples
           python3 - <<'PY'
           import soundfile as sf
-          from kokoro import KPipeline
+          from kokoro_onnx import Kokoro
+          kokoro = Kokoro("kokoro.int8.onnx", "voices.bin")
           line = ("Friends, Romans, countrymen, lend me your ears. "
                   "Cicero will read your books aloud, chapter by chapter, "
                   "in the voice of the orator himself.")
-          # file, lang_code, voice, speed
           jobs = [
-              ("the-orator", "b", "bm_george", 0.92),
-              ("af_heart", "a", "af_heart", 1.0),
-              ("af_bella", "a", "af_bella", 1.0),
-              ("af_nicole", "a", "af_nicole", 1.0),
-              ("af_sarah", "a", "af_sarah", 1.0),
-              ("am_michael", "a", "am_michael", 1.0),
-              ("am_fenrir", "a", "am_fenrir", 1.0),
-              ("am_puck", "a", "am_puck", 1.0),
-              ("bf_emma", "b", "bf_emma", 1.0),
-              ("bm_george", "b", "bm_george", 1.0),
+              ("the-orator", "bm_george", 0.92, "en-gb"),
+              ("af_heart", "af_heart", 1.0, "en-us"),
+              ("af_bella", "af_bella", 1.0, "en-us"),
+              ("af_nicole", "af_nicole", 1.0, "en-us"),
+              ("af_sarah", "af_sarah", 1.0, "en-us"),
+              ("am_michael", "am_michael", 1.0, "en-us"),
+              ("am_fenrir", "am_fenrir", 1.0, "en-us"),
+              ("am_puck", "am_puck", 1.0, "en-us"),
+              ("bf_emma", "bf_emma", 1.0, "en-gb"),
+              ("bm_george", "bm_george", 1.0, "en-gb"),
           ]
-          pipelines = {}
-          for name, lang, voice, speed in jobs:
-              if lang not in pipelines:
-                  pipelines[lang] = KPipeline(lang_code=lang)
-              audio = None
-              for _, _, chunk in pipelines[lang](line, voice=voice, speed=speed):
-                  audio = chunk if audio is None else __import__("numpy").concatenate([audio, chunk])
-              sf.write(f"docs/samples/{name}.wav", audio, 24000)
-              print(name, len(audio))
+          for name, voice, speed, lang in jobs:
+              samples, rate = kokoro.create(line, voice=voice, speed=speed, lang=lang)
+              sf.write(f"docs/samples/{name}.wav", samples, rate)
+              print(name, voice, len(samples), rate)
           PY
           ls -lh docs/samples/
       - name: Commit samples
