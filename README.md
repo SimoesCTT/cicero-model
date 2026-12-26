@@ -48,6 +48,26 @@ curl -LO https://github.com/SimoesCTT/cicero-model/releases/latest/download/cice
 unzip cicero-voices.zip
 ```
 
+## Voices
+
+**Default narrator: The Orator** - a deep, epic male preset (deep British
+male base, slowed to 0.92x and lowered) in the spirit of the great screen
+orators of the classical epic era. An original preset, not a clone of any
+actor or celebrity. Sample audio for the main voices is on the page:
+https://simoesctt.github.io/cicero-model/
+
+Main voices: The Orator (default), Heart (American F, grade A), Bella
+(American F, A-), Nicole (American F, B-), Emma (British F, B-), George
+(British M), Michael, Fenrir and Puck (American M), Sarah (American F).
+
+All 54: American English - Heart, Bella, Nicole, Aoede, Kore, Sarah, Alloy,
+Nova, Sky, Jessica, River, Fenrir, Michael, Puck, Echo, Eric, Liam, Onyx,
+Adam, Santa. British English - Emma, Isabella, Alice, Lily, Fable, George,
+Lewis, Daniel. Spanish - Dora, Alex, Santa. French - Siwis. Hindi - Alpha,
+Beta, Omega, Psi. Italian - Sara, Nicola. Japanese - Alpha, Gongitsune,
+Tebukuro, Nezumi, Kumo. Brazilian Portuguese - Dora, Alex, Santa. Mandarin
+Chinese - Xiaobei, Xiaoni, Xiaoxiao, Xiaoyi, Yunjian, Yunxi, Yunxia, Yunyang.
+
 ## Use it
 
 The easy way is the **Cicero Android app**: import an EPUB, PDF or text book,

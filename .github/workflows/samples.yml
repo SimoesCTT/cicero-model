@@ -1,0 +1,57 @@
+name: Generate voice samples
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install speech engine
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
+          pip install -q kokoro soundfile
+      - name: Generate samples for main voices
+        run: |
+          mkdir -p docs/samples
+          python3 - <<'PY'
+          import soundfile as sf
+          from kokoro import KPipeline
+          line = ("Friends, Romans, countrymen, lend me your ears. "
+                  "Cicero will read your books aloud, chapter by chapter, "
+                  "in the voice of the orator himself.")
+          # file, lang_code, voice, speed
+          jobs = [
+              ("the-orator", "b", "bm_george", 0.92),
+              ("af_heart", "a", "af_heart", 1.0),
+              ("af_bella", "a", "af_bella", 1.0),
+              ("af_nicole", "a", "af_nicole", 1.0),
+              ("af_sarah", "a", "af_sarah", 1.0),
+              ("am_michael", "a", "am_michael", 1.0),
+              ("am_fenrir", "a", "am_fenrir", 1.0),
+              ("am_puck", "a", "am_puck", 1.0),
+              ("bf_emma", "b", "bf_emma", 1.0),
+              ("bm_george", "b", "bm_george", 1.0),
+          ]
+          pipelines = {}
+          for name, lang, voice, speed in jobs:
+              if lang not in pipelines:
+                  pipelines[lang] = KPipeline(lang_code=lang)
+              audio = None
+              for _, _, chunk in pipelines[lang](line, voice=voice, speed=speed):
+                  audio = chunk if audio is None else __import__("numpy").concatenate([audio, chunk])
+              sf.write(f"docs/samples/{name}.wav", audio, 24000)
+              print(name, len(audio))
+          PY
+          ls -lh docs/samples/
+      - name: Commit samples
+        run: |
+          git config user.name "SimoesCTT"
+          git config user.email "amexsimoes@gmail.com"
+          git add docs/samples
+          git commit -m "Voice samples: The Orator (default) and main voices" || echo "no changes"
+          git push
