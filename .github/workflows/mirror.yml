@@ -1,0 +1,39 @@
+name: Mirror model weights to release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch weights and voices from upstream hub
+        run: |
+          mkdir -p dist voices
+          curl -L --fail -o dist/cicero-v1_0.pth https://huggingface.co/hexgrad/Kokoro-82M/resolve/main/kokoro-v1_0.pth
+          curl -L --fail -o dist/config.json https://huggingface.co/hexgrad/Kokoro-82M/resolve/main/config.json
+          python3 - <<'PY'
+          import json, urllib.request, os
+          data=json.load(urllib.request.urlopen("https://huggingface.co/api/models/hexgrad/Kokoro-82M"))
+          voices=[s["rfilename"] for s in data["siblings"] if s["rfilename"].startswith("voices/")]
+          print(len(voices),"voices")
+          for v in voices:
+              url="https://huggingface.co/hexgrad/Kokoro-82M/resolve/main/"+v
+              urllib.request.urlretrieve(url, v)
+              print(v, os.path.getsize(v))
+          PY
+          zip -r dist/cicero-voices.zip voices
+          cp LICENSE ATTRIBUTION.md dist/
+          cd dist && sha256sum * | tee SHA256SUMS.txt && ls -lh
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body: |
+            Cicero Voice Model v1.0 - 82M-parameter text-to-speech weights, 54 voices, Apache 2.0.
+            cicero-v1_0.pth (weights), cicero-voices.zip (54 voice packs), config.json, checksums.
+            Hear it in the Cicero Android book narrator: https://github.com/SimoesCTT/cicero-reader/releases/latest
+            Free 20 minutes a day in the app; Pro US$9/month unlimited. Upstream attribution in ATTRIBUTION.md.
