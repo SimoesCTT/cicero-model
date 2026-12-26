@@ -73,7 +73,7 @@ Chinese - Xiaobei, Xiaoni, Xiaoxiao, Xiaoyi, Yunjian, Yunxi, Yunxia, Yunyang.
 The easy way is the **Cicero Android app**: import an EPUB, PDF or text book,
 press play, and listen chapter by chapter, fully on-device.
 Free 20 minutes a day; **Cicero Pro US$9/month** for unlimited narration and
-audio export. Email amexsimoes@gmail.com to subscribe.
+audio export. **Subscribe to Cicero Pro (US$9/month):** [Stripe checkout](https://buy.stripe.com/14AdR21Ujf8t7ZL1rlbbG0z) or [Payhip](https://payhip.com/b/EV8B5). Your monthly unlock code is emailed after payment.
 
 Developers may use the weights under Apache 2.0, including commercially,
 keeping the licence and attribution notices.
